@@ -1,0 +1,24 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Joplin mobile entry for phones and tablets."
+    },
+    {
+      "name": "camera_permission_reason",
+      "value": "Allow Joplin to take photos for note attachments."
+    },
+    {
+      "name": "microphone_permission_reason",
+      "value": "Allow Joplin to record audio notes."
+    },
+    {
+      "name": "RnohEntryAbility_desc",
+      "value": "Joplin for HarmonyOS mobile entry."
+    },
+    {
+      "name": "RnohEntryAbility_label",
+      "value": "Joplin"
+    }
+  ]
+}

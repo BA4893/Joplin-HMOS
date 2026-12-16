@@ -1,0 +1,32 @@
+{
+  "color": [
+    {
+      "name": "start_window_background",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "app_background",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "text_prompt_scrim",
+      "value": "#66000000"
+    },
+    {
+      "name": "text_prompt_surface",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "text_prompt_input_background",
+      "value": "#F4F5F6"
+    },
+    {
+      "name": "text_prompt_text",
+      "value": "#32373F"
+    },
+    {
+      "name": "text_prompt_placeholder",
+      "value": "#627184"
+    }
+  ]
+}

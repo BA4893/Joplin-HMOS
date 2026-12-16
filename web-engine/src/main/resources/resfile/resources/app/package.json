@@ -1,0 +1,8 @@
+{
+  "name": "joplin-ohos-dev",
+  "productName": "Joplin HarmonyOS Dev",
+  "version": "3.7.24",
+  "description": "Joplin for Desktop",
+  "main": "main-ohos.cjs",
+  "license": "AGPL-3.0-or-later"
+}

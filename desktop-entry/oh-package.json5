@@ -1,0 +1,12 @@
+{
+  "license": "AGPL-3.0-or-later",
+  "devDependencies": {},
+  "author": "",
+  "name": "desktop_entry",
+  "description": "Joplin for HarmonyOS 2-in-1 Electron entry.",
+  "main": "",
+  "version": "1.0.0",
+  "dependencies": {
+    "web_engine": "file:../web-engine"
+  }
+}

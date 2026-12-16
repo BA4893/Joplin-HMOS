@@ -1,0 +1,9 @@
+{
+  "name": "common",
+  "version": "1.0.0",
+  "description": "Shared host-side constants and helpers for the Joplin HarmonyOS entries.",
+  "main": "Index.ets",
+  "author": "",
+  "license": "AGPL-3.0-or-later",
+  "dependencies": {}
+}

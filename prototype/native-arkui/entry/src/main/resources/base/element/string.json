@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Local-first Joplin notes with notebooks, tags and Markdown."
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Joplin notes for HarmonyOS"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "Joplin"
+    }
+  ]
+}

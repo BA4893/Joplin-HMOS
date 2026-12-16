@@ -1,0 +1,50 @@
+{
+  "name": "joplin-mobile-rn-spike",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "postinstall": "node scripts/syncLocalHar.js",
+    "dev": "react-native bundle-harmony --dev --bundle-output ../mobile-entry/src/main/resources/rawfile/bundle.harmony.js --assets-dest ../mobile-entry/src/main/resources/rawfile/assets",
+    "bundle": "react-native bundle-harmony --dev false --bundle-output ../mobile-entry/src/main/resources/rawfile/bundle.harmony.js --assets-dest ../mobile-entry/src/main/resources/rawfile/assets",
+    "start": "react-native start --reset-cache",
+    "sync:local-har": "node scripts/syncLocalHar.js",
+    "sync:joplin": "node scripts/syncJoplinBundle.js"
+  },
+  "dependencies": {
+    "@react-native-oh/react-native-harmony": "0.82.30",
+    "@react-native-ohos/clipboard": "1.16.3",
+    "@react-native-ohos/netinfo": "11.1.2",
+    "@react-native-ohos/react-native-device-info": "14.0.6",
+    "@react-native-ohos/react-native-document-picker": "9.2.2",
+    "@react-native-ohos/react-native-file-viewer": "2.2.0",
+    "@react-native-ohos/react-native-image-picker": "8.2.3",
+    "@react-native-ohos/react-native-inappbrowser-reborn": "3.8.0",
+    "@react-native-ohos/react-native-localize": "3.6.2",
+    "@react-native-ohos/react-native-permissions": "4.1.3",
+    "@react-native-ohos/react-native-safe-area-context": "5.6.3",
+    "@react-native-ohos/react-native-share": "12.1.1-1",
+    "@react-native-ohos/react-native-sqlite-storage": "6.1.1",
+    "@react-native-ohos/react-native-svg": "15.13.0",
+    "@react-native-ohos/react-native-webview": "13.16.1",
+    "@react-native-ohos/react-native-zip-archive": "7.1.0",
+    "react": "19.1.1",
+    "react-native": "0.82.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@babel/preset-env": "^7.25.3",
+    "@babel/runtime": "^7.25.0",
+    "@react-native-community/cli": "20.0.0",
+    "@react-native-oh/react-native-harmony-cli": "0.82.30",
+    "@react-native/babel-preset": "0.82.1",
+    "@react-native/metro-config": "0.82.1",
+    "@react-native/typescript-config": "0.82.1",
+    "@types/react": "^19.1.1",
+    "memfs": "^4.17.2",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

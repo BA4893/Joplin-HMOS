@@ -1,0 +1,52 @@
+'use strict';
+const state = window.__ohosPdfState = { status: 'loading', page: 1, pages: 0, scale: 1 };
+const status = document.querySelector('#status');
+const pageInput = document.querySelector('#page');
+const canvas = document.querySelector('canvas');
+const layer = document.querySelector('.textLayer');
+let documentTask;
+let rendering;
+let generation = 0;
+const fail = error => { state.status = 'error'; state.error = String(error.message || error); status.textContent = `PDF 加载失败：${state.error}`; status.hidden = false; };
+async function render() {
+	const id = ++generation;
+	if (rendering) { rendering.cancel(); try { await rendering.promise; } catch {} }
+	const page = await documentTask.getPage(state.page);
+	if (id !== generation) return;
+	const viewport = page.getViewport({ scale: state.scale });
+	const ratio = Math.min(window.devicePixelRatio || 1, 2);
+	canvas.width = Math.ceil(viewport.width * ratio);
+	canvas.height = Math.ceil(viewport.height * ratio);
+	canvas.style.width = `${viewport.width}px`;
+	canvas.style.height = `${viewport.height}px`;
+	layer.replaceChildren();
+	layer.style.setProperty('--scale-factor', state.scale);
+	rendering = page.render({ canvasContext: canvas.getContext('2d'), viewport, transform: [ratio, 0, 0, ratio, 0, 0] });
+	await rendering.promise;
+	if (id !== generation) return;
+	const textContent = await page.getTextContent();
+	await pdfjsLib.renderTextLayer({ textContentSource: textContent, container: layer, viewport }).promise;
+	state.status = 'ready';
+	state.pageTextLength = textContent.items.reduce((sum, item) => sum + (item.str || '').length, 0);
+	pageInput.value = state.page;
+	document.querySelector('#zoom').textContent = `${Math.round(state.scale * 100)}%`;
+	document.querySelector('#previous').disabled = state.page <= 1;
+	document.querySelector('#next').disabled = state.page >= state.pages;
+	status.hidden = true;
+}
+const change = action => { action(); render().catch(error => { if (error.name !== 'RenderingCancelledException') fail(error); }); };
+document.querySelector('#previous').onclick = () => change(() => { state.page = Math.max(1, state.page - 1); });
+document.querySelector('#next').onclick = () => change(() => { state.page = Math.min(state.pages, state.page + 1); });
+pageInput.onchange = () => change(() => { state.page = Math.max(1, Math.min(state.pages, Number(pageInput.value) || 1)); });
+document.querySelector('#smaller').onclick = () => change(() => { state.scale = Math.max(0.25, state.scale - 0.25); });
+document.querySelector('#larger').onclick = () => change(() => { state.scale = Math.min(3, state.scale + 0.25); });
+(async () => {
+	const source = new URL(new URLSearchParams(location.search).get('file'));
+	if (source.protocol !== 'joplin-content:' || !['note-viewer', 'file-media'].includes(source.hostname)) throw new Error('不支持的 PDF 资源地址');
+	pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdf.worker.min.js', location.href).href;
+	documentTask = await pdfjsLib.getDocument({ url: source.href, isEvalSupported: false, useSystemFonts: true, cMapUrl: new URL('cmaps/', location.href).href, cMapPacked: true, standardFontDataUrl: new URL('standard_fonts/', location.href).href }).promise;
+	state.pages = documentTask.numPages;
+	pageInput.max = state.pages;
+	document.querySelector('#count').textContent = `/ ${state.pages}`;
+	await render();
+})().catch(fail);

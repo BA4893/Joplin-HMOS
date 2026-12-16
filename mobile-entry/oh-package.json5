@@ -1,0 +1,28 @@
+{
+  "name": "mobile_entry",
+  "version": "1.0.0",
+  "description": "Joplin HarmonyOS phone/tablet RNOH entry.",
+  "main": "",
+  "author": "",
+  "license": "AGPL-3.0-or-later",
+  "dependencies": {
+    "common": "file:../common",
+    "@rnoh/react-native-openharmony": "file:./local-har/react-native-openharmony-0.82.30.har",
+    "@ppd/ffrt": "file:./local-har/ffrt-1.1.5.har",
+    "@react-native-ohos/clipboard": "file:./local-har/clipboard.har",
+    "@react-native-ohos/netinfo": "file:./local-har/netinfo.har",
+    "@react-native-ohos/react-native-device-info": "file:./local-har/device_info.har",
+    "@react-native-ohos/react-native-document-picker": "file:./local-har/document_picker.har",
+    "@react-native-ohos/react-native-file-viewer": "file:./local-har/file_viewer.har",
+    "@react-native-ohos/react-native-image-picker": "file:./local-har/image_picker.har",
+    "@react-native-ohos/react-native-inappbrowser-reborn": "file:./local-har/inappbrowser.har",
+    "@react-native-ohos/react-native-localize": "file:./local-har/rn_localize.har",
+    "@react-native-ohos/react-native-permissions": "file:./local-har/permissions.har",
+    "@react-native-ohos/react-native-safe-area-context": "file:./local-har/safe_area.har",
+    "@react-native-ohos/react-native-share": "file:./local-har/react_native_share.har",
+    "@react-native-ohos/react-native-sqlite-storage": "file:./local-har/sqlite_storage.har",
+    "@react-native-ohos/react-native-svg": "file:./local-har/svg.har",
+    "@react-native-ohos/react-native-webview": "file:./local-har/rn_webview.har",
+    "@react-native-ohos/react-native-zip-archive": "file:./local-har/zipArchive_package.har"
+  }
+}
