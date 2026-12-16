@@ -49,8 +49,9 @@ contain only letters, digits and underscores, so the module ids are
 The desktop entry previously used the Phase 1 stub ability name
 `ElectronEntryAbility`; the Electron runtime template names its main ability
 `EntryAbility`. The Phase 1 stub source has been removed. The Electron entry's
-launcher label is `Joplin`; the launcher art remains the app's neutral
-note-sheet icon. Its dedicated home skill advertises both
+launcher label is `Joplin`; its launcher icon uses the official Joplin
+brandmark, and its main splash uses the official Joplin lockup. Its dedicated
+home skill advertises both
 `action.system.home` and the modern `ohos.want.action.home`; file and URI
 handlers are separate skills.
 

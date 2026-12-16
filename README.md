@@ -106,12 +106,14 @@ the active build.
   - removes the layout-dependent duplicate-title suppression for numbered
     preset notes, so their title row is retained on tablet/foldable expanded
     widths as well as on phones.
-- The current unsigned mobile HAP is **92,600,640 bytes** and packages all
+- The current unsigned mobile HAP is **92,621,306 bytes** and packages all
   RNOH/Hermes and native-package libraries plus the Joplin bundle, assets,
-  fonts, light/dark host color resources and the host color-mode bridge.
-- The current unsigned desktop HAP is **661,919,319 bytes** and packages the
+  fonts, light/dark host color resources, the host color-mode bridge, and the
+  official Joplin brandmark app icon and light/dark splash lockups.
+- The current unsigned desktop HAP is **661,922,142 bytes** and packages the
   Electron runtime, 98 native libraries, Electron resources and the Joplin
-  Desktop application payload.
+  Desktop application payload, plus the official Joplin brandmark app icon and
+  light/dark splash lockups.
 - The static checker reports **0 errors and 0 warnings** for the first-party
   ArkTS; the 148 desktop/web-engine `.ets` files are skipped because Hvigor is
   their compile authority.
@@ -162,7 +164,7 @@ desktop-entry/                     Electron entry HAP for 2in1
   src/main/ets/                    EntryAbility + runtime auxiliary abilities
   src/main/ets/pages/              XComponent/host pages
   libs/arm64-v8a/                  98 Electron/Joplin AArch64 libraries/addons
-  src/main/resources/              Joplin labels, neutral entry icon, manifests
+  src/main/resources/              Joplin labels, Joplin brand icon, manifests
   README.md                        host layout, XComponent chain and build
 web-engine/                        Electron/OpenHarmony runtime HAR
   src/main/ets/                    WebWindow (XComponent), adapters, Joplin glue
@@ -176,6 +178,7 @@ tools/patch_joplin_desktop_tray.py
 tools/prepare_prebuilts.py         restores prebuilt inputs larger than GitHub's file limit
 third_party/Joplin-ohos-PROVENANCE.md
                                    desktop runtime and payload source records
+third_party/JoplinBrand/README.md  official Joplin brandmark/lockup sources and hashes
 ```
 
 The RN project's package scripts still build the hello bundle into
@@ -357,5 +360,10 @@ their own licenses; see [docs/CREDITS.md](docs/CREDITS.md) and
 The prebuilt Joplin Desktop and app-mobile payloads are third-party
 distributions; their upstream sources and this repository's local patching
 scripts are identified in those documents. This is an independent port and is
-not endorsed by the Joplin project. The app uses the neutral note-sheet
-launcher art, not a custom Joplin logo.
+not endorsed by the Joplin project. The active entries use the official Joplin
+brandmark for app icons and the official lockup for their main splash screens
+(blue text on bright backgrounds, white text on dark backgrounds), following
+the [Joplin brand guidelines](https://joplinapp.org/brand/). The brand sources
+and rendered hashes are recorded in
+[third_party/JoplinBrand/README.md](third_party/JoplinBrand/README.md). The
+archived native prototype retains its neutral placeholder art.

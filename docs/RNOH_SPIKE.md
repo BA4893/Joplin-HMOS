@@ -35,7 +35,7 @@ view hosted by `mobile_entry` through RNOH.
 | Native packages | 15 essential `@react-native-ohos` packages, compiled and registered |
 | Native build | CMake + ninja succeeded; RNOH, Hermes, all native-package libraries and the JoplinHarmony C++ bridge were packaged |
 | Static checker | 12 first-party `.ets` files checked, 148 Electron-runtime/host files skipped; 0 errors, 0 warnings |
-| HAP | `mobile_entry-default-unsigned.hap`, 92,600,640 bytes; includes both bundles, native packages, fonts/assets, bridge, the responsive and host-theme patched Joplin bundle, light/dark host color resources and the host color-mode bridge |
+| HAP | `mobile_entry-default-unsigned.hap`, 92,621,306 bytes; includes both bundles, native packages, fonts/assets, bridge, the responsive and host-theme patched Joplin bundle, light/dark host color resources, the host color-mode bridge, the official Joplin brandmark app icon and light/dark splash lockups |
 | Runtime launch | **Hello HAP passed** on This PC; first signed Joplin run reached the Joplin UI; responsive-HAP re-run pending |
 
 Details of the build are in [BUILD_VERIFICATION.md](BUILD_VERIFICATION.md).

@@ -39,8 +39,9 @@ using the reference port's own transforms:
 
 - The entry module id was changed from `electron` to `desktop_entry`; its
   device type list is `2in1`. `web_engine` remains a HAR module.
-- The bundle identity remains `com.appfactory.joplin`; the launcher label and
-  the neutral note-sheet icons are the app's own.
+- The bundle identity and launcher label remain the app's own; the active
+  launcher and splash assets use the official Joplin brandmark/lockup recorded
+  in [`JoplinBrand/README.md`](JoplinBrand/README.md).
 - Permissions are limited to `INTERNET`, `GET_NETWORK_INFO` and
   `PREPARE_APP_TERMINATE`, matching the reference release.
 - The font/configuration and sample-app resources of the generic runtime

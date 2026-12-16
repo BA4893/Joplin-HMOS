@@ -14,8 +14,8 @@
 | Native packages | clipboard, netinfo, device-info, document-picker, file-viewer, image-picker, in-app browser, localize, permissions, safe-area-context, share, SQLite storage, SVG, webview, zip-archive |
 | JS build | Hello: `bundle.harmony.js` (5,081,838 bytes); imported Joplin bundle: 26,746,460 bytes; staged patched Joplin bundle: 26,747,759 bytes |
 | Native build | Mobile CMake/RNOH, all native-package libraries and ninja succeeded; Electron native libraries are prebuilt and packaged by Hvigor; **unsigned CLI builds succeed with signing configs excluded from the public tree** |
-| Mobile HAP output | `mobile_entry-default-unsigned.hap` — 92,600,640 bytes; contains both JS bundles, RNOH/Hermes, all native-package libraries, Joplin fonts/assets, the Joplin bridge, the responsive and host-theme patched Joplin bundle, light/dark host color resources and the host color-mode bridge |
-| Desktop HAP output | `desktop_entry-default-unsigned.hap` — 661,919,319 bytes; contains the HarmonyOS Electron 40.1.0 host, XComponent WebWindow, 98 native libraries/addons and the Joplin Desktop 3.7.24 payload |
+| Mobile HAP output | `mobile_entry-default-unsigned.hap` — 92,621,306 bytes; contains both JS bundles, RNOH/Hermes, all native-package libraries, Joplin fonts/assets, the Joplin bridge, the responsive and host-theme patched Joplin bundle, light/dark host color resources, the host color-mode bridge, the official Joplin brandmark app icon and light/dark splash lockups |
+| Desktop HAP output | `desktop_entry-default-unsigned.hap` — 661,922,142 bytes; contains the HarmonyOS Electron 40.1.0 host, XComponent WebWindow, 98 native libraries/addons, the Joplin Desktop 3.7.24 payload, the official Joplin brandmark app icon and light/dark splash lockups |
 | Static checker | 12 first-party `.ets` files in 2 entry modules + 2 HAR modules; 148 Electron-runtime/host `.ets` files skipped; **0 errors, 0 warnings** |
 | Signed device launches | Hello HAP passed on This PC; the first signed mobile Joplin HAP **reached the Joplin UI** but exposed the fixed-sidebar layout defect; a signed desktop HAP **reached the Joplin Desktop UI** ([capture](validation/2026-12-16-joplin-desktop-entry-launch.jpg), before the host Paste overlay was removed). A later signed desktop build with the Electron `nativeTheme` theme sync still did not follow HarmonyOS dark mode, but the requester confirmed that the subsequent host-file bridge build makes Joplin's automatic theme and `Preferred light theme` track the system. A following signed test switched the native menu labels and dropdown menus with the theme, but the menu strip still used the window's creation-time background. The current HAP also synchronizes each BrowserWindow background; the menu-strip fix, tray-menu/Quit lifecycle and current mobile build await signed runs |
 | Desktop tray menu | The requester's capture showed two `Quit` entries. HarmonyOS appends the bottom `Quit` itself and exposes no public API to remove it. The current HAP hides Joplin's own upper `Quit` and omits title-less entries, so Joplin's forwarded separator no longer appears as the blank middle item; `Open Joplin` and the platform separator/`Quit` remain. A follow-up capture showed that pressing the platform `Quit` dismissed the menu but left Joplin open. The first fix requested Electron exit and then let HarmonyOS force-terminate the app, but the requester reported that Joplin crashed after closing it from the taskbar. The current HAP writes a local quit-request marker that Joplin's Electron main process consumes through Joplin's own quit path, and returns `CANCEL` from the application-level pre-close so HarmonyOS does not force-terminate Electron. Signed rerun pending |
@@ -267,6 +267,11 @@ default`). The `SignHap` failures in the historical build records in this
 document came from the earlier local verification setup; configure a signing
 profile in DevEco Studio to produce installable HAPs.
 
+After the official Joplin brand assets replaced the neutral icon art, both
+entries rebuilt successfully and unsigned: `mobile_entry` in 12.913 s and
+`desktop_entry` in 25.837 s. Both HAPs contain `resources/base/media/app_icon.png`
+and base/dark `startIcon.png` resources.
+
 The historical signing error was:
 
 ```text
@@ -288,8 +293,8 @@ stops at the desktop entry's signing step before later modules are packaged.
 
 | Artifact | Size | Contents / metadata |
 | --- | ---: | --- |
-| `mobile_entry-default-unsigned.hap` | 92,600,640 bytes; SHA-256 `f638c0cfc2320a10c534f039f791744e8dee1651f2fbfb548f594e0307b77e8b` | module `mobile_entry`; `deviceTypes: ["phone","tablet"]`; ability `RnohEntryAbility`; RNOH/Hermes, 15 native-package libraries and the `JoplinHarmony` C++ package; both `bundle.harmony.js` (hello) and the responsive and host-theme patched `joplin.bundle.harmony.js` (Joplin); Joplin assets and fonts; light/dark host color resources; host color-mode bridge |
-| `desktop_entry-default-unsigned.hap` | 661,919,319 bytes; SHA-256 `b9b9c4340c2f3aa88bd4e35bc0660a9bec2649e9b1792afff644d0d5a636e243` | module `desktop_entry`; `deviceTypes: ["2in1"]`; main ability `EntryAbility`; Electron 40.1.0 XComponent host, 98 AArch64 libraries/addons, 3,375 application files (3,374 from Joplin Desktop 3.7.24 plus the local Electron main-process bridge); permissions `INTERNET`, `GET_NETWORK_INFO`, `PREPARE_APP_TERMINATE` |
+| `mobile_entry-default-unsigned.hap` | 92,621,306 bytes; SHA-256 `58cfe14b6a418c3af875541373dd2a93a74168a03fb744e162153515fcb1327b` | module `mobile_entry`; `deviceTypes: ["phone","tablet"]`; ability `RnohEntryAbility`; RNOH/Hermes, 15 native-package libraries and the `JoplinHarmony` C++ package; both `bundle.harmony.js` (hello) and the responsive and host-theme patched `joplin.bundle.harmony.js` (Joplin); Joplin assets and fonts; light/dark host color resources; host color-mode bridge; official Joplin brandmark app icon and light/dark splash lockups |
+| `desktop_entry-default-unsigned.hap` | 661,922,142 bytes; SHA-256 `58a50dfb59c425d80197b75d3a63563fc7ced70efd80fce95cda8d9e4b807201` | module `desktop_entry`; `deviceTypes: ["2in1"]`; main ability `EntryAbility`; Electron 40.1.0 XComponent host, 98 AArch64 libraries/addons, 3,375 application files (3,374 from Joplin Desktop 3.7.24 plus the local Electron main-process bridge); official Joplin brandmark app icon and light/dark splash lockups; permissions `INTERNET`, `GET_NETWORK_INFO`, `PREPARE_APP_TERMINATE` |
 | `common.har` | 3,552 bytes | HAR containing `ets/modules.abc`, declarations and `JoplinPortInfo`; package name `common`, version 1.0.0 |
 
 The hello bundle inside the HAP contains the RNOH 0.82.30 surface text:
@@ -357,8 +362,8 @@ template and the community Joplin-ohos release:
 The runtime entry module was renamed from `electron` to `desktop_entry`; its
 device type list is `2in1`. `web_engine` is a HAR module. The launcher
 ability is `EntryAbility` (the runtime template's name), the bundle remains
-`com.appfactory.joplin`, and the launcher icons are the neutral note-sheet
-art. Its launcher intent filter is separated from the file/URI filters and
+`com.appfactory.joplin`, and the active launcher icons use the official Joplin
+brandmark. Its launcher intent filter is separated from the file/URI filters and
 advertises both the legacy `action.system.home` and the modern
 `ohos.want.action.home`. The entry declares only `INTERNET`,
 `GET_NETWORK_INFO` and `PREPARE_APP_TERMINATE`.
@@ -372,13 +377,13 @@ compiled into the final HAP. The compiled module contains no
 `JoplinPasteButton`/`JoplinPasteController` symbols; the only window content is
 the XComponent surface.
 
-The final desktop HAP is **661,919,319 bytes**, contains **98** native
+The final desktop HAP is **661,922,142 bytes**, contains **98** native
 libraries and **3,375** application files, and was produced through
 `PackageHap` (only `SignHap` failed). The native-lib collection option is set
 in `desktop-entry/build-profile.json5`. It must stay module-scoped: when it
 was set at product level, the sibling mobile build collected Electron/static
 libraries and grew from about 93 MB to 588 MB. The current mobile HAP is back
-to 92,600,640 bytes.
+to 92,621,306 bytes.
 
 The HarmonyOS Electron host source and the Joplin desktop payload are
 vendored/prebuilt; see

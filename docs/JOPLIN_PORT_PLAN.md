@@ -169,7 +169,7 @@ Expected build artifacts:
 
 | Artifact | Produced by | Purpose |
 | --- | --- | --- |
-| `desktop_entry-default-unsigned.hap` | `desktop_entry` | 2-in-1 entry HAP; Electron 40.1.0 host and Joplin Desktop 3.7.24 payload (built unsigned, 661,919,319 bytes). |
+| `desktop_entry-default-unsigned.hap` | `desktop_entry` | 2-in-1 entry HAP; Electron 40.1.0 host and Joplin Desktop 3.7.24 payload plus official Joplin brand assets (built unsigned, 661,922,142 bytes). |
 | `mobile_entry-default-unsigned.hap` | `mobile_entry` | Phone/tablet entry HAP; contains the RNOH host, Joplin native packages and the active Joplin app-mobile bundle. |
 | `web_engine` HAR | `web-engine` | Electron host, XComponent window, adapters and Joplin host glue consumed by the desktop HAP |
 | `common.har` | `common` | First-party host HAR; `mobile_entry` still declares it, while the desktop entry uses `web_engine` |
@@ -207,7 +207,7 @@ JoplinHarmony/                       one DevEco project, one AppScope identity
 │       ├── ets/entryability/EntryAbility.ets
 │       ├── ets/pages/Index.ets      WebWindow/XComponent host page
 │       ├── libs/arm64-v8a/          98 Electron/Joplin native libraries
-│       └── resources/               neutral entry icon, labels, manifests
+│       └── resources/               Joplin brand icon, labels, manifests
 ├── web-engine/
 │   ├── Index.ets                    public HAR exports
 │   ├── src/main/module.json5        type har, deviceTypes ["2in1"]
@@ -403,9 +403,9 @@ UI/design reference.
 - One AppScope bundle identity and one app signing profile must cover all
   target device types. The local automatic signing profile used for the
   prototype may need to be recreated for 2-in-1 and phone/tablet.
-- The desktop HAP is large (661,919,319 bytes) because it contains the Electron
+- The desktop HAP is large (661,922,142 bytes) because it contains the Electron
   runtime and Joplin Desktop payload; device-specific HAP delivery keeps the
-  phone/tablet download at 92,600,640 bytes. Confirm this in AppGallery/App
+  phone/tablet download at 92,621,306 bytes. Confirm this in AppGallery/App
   Pack behavior before relying on it.
 - The two runtimes have different native steps: the mobile side builds RNOH and
   native packages with CMake/ninja, while the desktop side packages prebuilt
@@ -446,7 +446,7 @@ and baseline sync/E2EE behavior is demonstrated or explicitly out of scope.
 | Two entries in one `.app` delivery | Phase 1 unsigned `.app` packaging and `pack.info` device mapping verified; RNOH hello and an earlier mobile Joplin HAP were signed/launched; current mobile and desktop HAPs remain unsigned | Rebuild/sign the app bundle and validate on 2-in-1 and phone/tablet |
 | Current prototype overlap | Resolved: native `entry` archived under `prototype/native-arkui/` and removed from `build-profile.json5` | Keep the archive outside the active module list |
 | Source and license | Joplin is AGPL-3.0-or-later; the Electron runtime and Joplin-ohos payload have recorded upstream sources and hashes. Electron MIT, RNOH MIT and FFrt Apache-2.0 notices are present | Maintain the source offer and recheck the notices when refreshing the Electron/Joplin payload |
-| Brand identity | Active host still uses the neutral note-sheet icons; the Joplin app payload keeps Joplin's own in-app icons and title | Confirm product branding separately from the runtime plan |
+| Brand identity | Resolved: active entries use the official Joplin brandmark (app icons) and lockup (main splash) from the Joplin brand guidelines; the archived native prototype keeps its neutral placeholder art | Brand sources and rendered hashes are recorded in `third_party/JoplinBrand/README.md`; this remains an independent port |
 | Fallback | Single-project two-HAP integration has built; fallback to two projects is no longer the immediate path | Reconsider only if signed device verification exposes an unresolvable runtime conflict |
 
 ## 11. Sources
