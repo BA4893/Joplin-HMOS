@@ -45,6 +45,16 @@ The fully native ArkUI prototype from the earlier design work is archived
 under [`prototype/native-arkui/`](prototype/native-arkui/) and is not part of
 the active build.
 
+## Screenshots
+
+### React Native mobile entry (phone)
+
+<img src="docs/screenshots/joplin-mobile-react-native.jpg" width="320" alt="Joplin running the React Native mobile entry on a HarmonyOS phone">
+
+### Electron desktop entry (2-in-1)
+
+<img src="docs/screenshots/joplin-desktop-electron.jpg" width="800" alt="Joplin running the Electron desktop entry on a HarmonyOS 2-in-1">
+
 ## Current state
 
 - Two `entry` modules with disjoint device types and their runtime HARs
