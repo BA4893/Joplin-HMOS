@@ -227,6 +227,37 @@ for (const patch of quickActionPatches) {
   bundle = bundle.replace(patch.from, patch.to);
 }
 
+/*
+ * Root componentDidMount installs the launcher-shortcut listener after several
+ * other native-event listeners. If any of those unrelated listeners throws on
+ * this device, the shortcut bridge is never started. Start it immediately
+ * after Joplin's startup has completed, before those optional listeners.
+ */
+const quickActionSetupOrderPatches = [
+  {
+    name: 'HarmonyOS launcher shortcut setup insertion',
+    from: `}this.urlOpenListener_=f.Linking.addEventListener('url',this.handleOpenURL_),`,
+    to: `}this.quickActionShortcutListener_=yield E.track('root/setupQuickActions',(function(){return(0,r(d[56]).default)(t.props.dispatch)})),this.urlOpenListener_=f.Linking.addEventListener('url',this.handleOpenURL_),`,
+  },
+  {
+    name: 'HarmonyOS launcher shortcut setup removal',
+    from: `,(0,r(d[40]).onSystemColorSchemeChange)(f.Appearance.getColorScheme()),this.quickActionShortcutListener_=yield E.track('root/setupQuickActions',(function(){return(0,r(d[56]).default)(t.props.dispatch)})),yield E.track('root/setupNotifications'`,
+    to: `,(0,r(d[40]).onSystemColorSchemeChange)(f.Appearance.getColorScheme()),yield E.track('root/setupNotifications'`,
+  },
+];
+
+for (const patch of quickActionSetupOrderPatches) {
+  const occurrences = bundle.split(patch.from).length - 1;
+  if (occurrences !== 1) {
+    console.error(
+      `Expected exactly one ${patch.name} target in ${source}, found ${occurrences}. ` +
+      'The upstream Joplin bundle changed; review the HarmonyOS shortcut setup-order patch before syncing.',
+    );
+    process.exit(1);
+  }
+  bundle = bundle.replace(patch.from, patch.to);
+}
+
 fs.mkdirSync(path.dirname(destination), {recursive: true});
 fs.writeFileSync(destination, bundle);
 const assets = path.join(__dirname, '..', 'joplin', 'assets');
