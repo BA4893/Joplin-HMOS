@@ -198,6 +198,35 @@ for (const patch of themeSyncPatches) {
   bundle = bundle.replace(patch.from, patch.to);
 }
 
+/*
+ * The imported Harmony bundle replaces Joplin's Android/iOS QuickActions
+ * setup with an "unsupported" stub, so the long-press shortcuts that the
+ * mobile app registers are never handled. The mobile shortcuts are now
+ * declared as static HarmonyOS shortcuts and their launch Want is queued in
+ * the native bridge (JoplinHarmony.consumeShortcutAction). Restore the
+ * standard Joplin newNote command path for those queued actions; command
+ * service module 2051 is the same one used by Joplin's mobile commands.
+ */
+const quickActionPatches = [
+  {
+    name: 'HarmonyOS launcher shortcut handling',
+    from: `__d((function(g,r,i,a,m,e,d){var n=r(d[0]);Object.defineProperty(e,"__esModule",{value:!0}),e.default=void 0;var t=n(r(d[1])),u=n(r(d[2])).default.create('setupQuickActions.harmony');e.default=(function(){var n=(0,t.default)((function*(n){return u.info('QuickActions unsupported on HarmonyOS bridge.'),null}));return function(t){return n.apply(this,arguments)}})()}),2564,[1,182,751]);`,
+    to: `__d((function(g,r,i,a,m,e,d){"use strict";Object.defineProperty(e,"__esModule",{value:!0}),e.default=void 0;var n=r(d[0]),l=n(r(d[1])).default.create('setupQuickActions.harmony'),c=n(r(d[2])).default,h=r(d[3]).ensureHarmonyMethod;/* ohos-mobile-quick-actions: consume the native launcher-shortcut queue and execute Joplin's own newNote command. */e.default=function(t){var u=function(){try{var a=h('consumeShortcutAction')();if('newNote'!==a&&'newTodo'!==a)return;t({type:'NAV_BACK'}),t({type:'SIDE_MENU_CLOSE'});c.instance().execute('newNote','','newTodo'===a?1:0,{attachFileAction:null}).catch((function(t){l.error('Quick action command failed',t)}))}catch(a){l.error('Quick action command failed',a)}};u();var s=setInterval(u,250);return Promise.resolve({remove:function(){clearInterval(s)}})};}),2564,[1,751,2051,2093]);`,
+  },
+];
+
+for (const patch of quickActionPatches) {
+  const occurrences = bundle.split(patch.from).length - 1;
+  if (occurrences !== 1) {
+    console.error(
+      `Expected exactly one ${patch.name} definition in ${source}, found ${occurrences}. ` +
+      'The upstream Joplin bundle changed; review the HarmonyOS shortcut patch before syncing.',
+    );
+    process.exit(1);
+  }
+  bundle = bundle.replace(patch.from, patch.to);
+}
+
 fs.mkdirSync(path.dirname(destination), {recursive: true});
 fs.writeFileSync(destination, bundle);
 const assets = path.join(__dirname, '..', 'joplin', 'assets');
@@ -211,5 +240,5 @@ if (fs.existsSync(fonts)) {
 console.log(
   `Synced ${fs.statSync(destination).size} bytes to ` +
   path.relative(process.cwd(), destination) +
-  ' (responsive layout, menu, title-visibility, title-row and host theme-sync patches applied)',
+  ' (responsive layout, menu, title-visibility, title-row, host theme-sync and launcher-shortcut patches applied)',
 );

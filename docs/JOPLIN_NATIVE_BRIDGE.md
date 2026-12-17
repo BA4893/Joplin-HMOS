@@ -30,6 +30,7 @@ Files under `mobile-entry`:
 | `src/main/ets/rn/JoplinHarmonyPackage.ets` | ArkTS `RNPackage` registering the `JoplinHarmony` and `RNGetRandomValues` UI turbo modules |
 | `src/main/ets/rn/JoplinHarmonyModule.ets` | ArkTS `UITurboModule` implementation (constants, theme mode, filesystem, SQLite, crypto fallbacks, HTTP, pickers, sharing, speech/audio, etc.) |
 | `src/main/ets/utils/JoplinSystemColorMode.ets` | Shared light/dark mode state updated by `RnohEntryAbility` and returned to Joplin through `getSystemColorMode()` |
+| `src/main/ets/utils/JoplinShortcutActions.ets` | Pending `newNote`/`newTodo` launcher actions recorded from shortcut Wants and consumed through the bridge |
 | `src/main/ets/rn/JoplinHarmonyTextPromptService.ets` | ArkTS service used by `promptForText` |
 | `src/main/ets/rn/JoplinHarmonyTextPromptHost.ets` | ArkUI prompt overlay registered by the page |
 | `src/main/cpp/JoplinHarmonyPackage.h` | C++ package and turbo-module factory delegate |
@@ -65,6 +66,15 @@ and foreground. The packaged Joplin mobile theme auto-detect polls this method
 every 250 ms and, while Joplin's automatic theme setting is enabled, updates
 the active theme and `Preferred light theme` (Dark in dark mode, Light in light
 mode).
+
+`JoplinHarmonyModule.consumeShortcutAction()` is a synchronous method that
+returns the next queued `newNote`/`newTodo` launcher action or an empty string.
+The static shortcuts in
+`src/main/resources/base/profile/shortcuts_config.json` launch
+`RnohEntryAbility` with a `quickAction` want parameter. The ability records it
+in `onCreate` and `onNewWant`; the patched Joplin bundle polls
+`JoplinHarmony.consumeShortcutAction()` every 250 ms and executes Joplin's own
+`newNote` command through `CommandService`.
 
 ## Essential RNOH packages
 

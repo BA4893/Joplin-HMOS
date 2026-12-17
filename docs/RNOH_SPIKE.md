@@ -34,8 +34,8 @@ view hosted by `mobile_entry` through RNOH.
 | Host ArkTS | `RnohEntryAbility extends RNAbility`; `RNApp` on `pages/Index` |
 | Native packages | 15 essential `@react-native-ohos` packages, compiled and registered |
 | Native build | CMake + ninja succeeded; RNOH, Hermes, all native-package libraries and the JoplinHarmony C++ bridge were packaged |
-| Static checker | 12 first-party `.ets` files checked, 148 Electron-runtime/host files skipped; 0 errors, 0 warnings |
-| HAP | `mobile_entry-default-unsigned.hap`, 92,621,306 bytes; includes both bundles, native packages, fonts/assets, bridge, the responsive and host-theme patched Joplin bundle, light/dark host color resources, the host color-mode bridge, the official Joplin brandmark app icon and light/dark splash lockups |
+| Static checker | 13 first-party `.ets` files checked, 148 Electron-runtime/host files skipped; 0 errors, 0 warnings |
+| HAP | `mobile_entry-default-unsigned.hap`, 92,626,827 bytes; includes both bundles, native packages, fonts/assets, bridge, the responsive, host-theme and launcher-shortcut patched Joplin bundle, light/dark host color resources, the host color-mode bridge, the New note/New to-do static launcher shortcuts, the official Joplin brandmark app icon and light/dark splash lockups |
 | Runtime launch | **Hello HAP passed** on This PC; first signed Joplin run reached the Joplin UI; responsive-HAP re-run pending |
 
 Details of the build are in [BUILD_VERIFICATION.md](BUILD_VERIFICATION.md).
@@ -179,10 +179,10 @@ mobile-rn/joplin/bundle.harmony.js   (sha256 a141fb80...64ac; 26,746,460 bytes)
 `npm run sync:joplin` applies the responsive layout patch (the prebuilt bundle
 hardcodes Harmony desktop mode for all targets), the medium-tier menu patches,
 the preset-title visibility patch, the title-row padding workaround, and the
-host color-mode/theme-sync patch, then copies the result to
+host color-mode/theme-sync and mobile launcher-shortcut patches, then copies the result to
 `mobile-entry/src/main/resources/rawfile/joplin.bundle.harmony.js`. The
-packaged patched bundle is 26,747,759 bytes with SHA-256
-`9b694094140efbbaf54855a22e61971fa00cf5ff894d38d9bf3da722e709aa7a`.
+packaged patched bundle is 26,748,198 bytes with SHA-256
+`ae5aa15fb2c136e581dc8dee199b0249cf705999ed45207a0de25aec366bac4a`.
 The full Joplin source tree needed to regenerate the bundle is not yet part
 of `mobile-rn`; this stage carries the entrypoint and prebuilt bundle.
 

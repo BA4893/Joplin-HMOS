@@ -106,10 +106,11 @@ the active build.
   - removes the layout-dependent duplicate-title suppression for numbered
     preset notes, so their title row is retained on tablet/foldable expanded
     widths as well as on phones.
-- The current unsigned mobile HAP is **92,621,306 bytes** and packages all
+- The current unsigned mobile HAP is **92,626,827 bytes** and packages all
   RNOH/Hermes and native-package libraries plus the Joplin bundle, assets,
-  fonts, light/dark host color resources, the host color-mode bridge, and the
-  official Joplin brandmark app icon and light/dark splash lockups.
+  fonts, light/dark host color resources, the host color-mode bridge, the
+  static **New note**/**New to-do** launcher shortcuts and their action queue,
+  and the official Joplin brandmark app icon and light/dark splash lockups.
 - The current unsigned desktop HAP is **661,922,142 bytes** and packages the
   Electron runtime, 98 native libraries, Electron resources and the Joplin
   Desktop application payload, plus the official Joplin brandmark app icon and
@@ -128,7 +129,9 @@ the active build.
   Electron bridge consumes that request through Joplin's own quit method.
   It also verifies the mobile host's system color-mode bridge, light/dark color
   resources, resource-driven native prompt and root surface, and the patched
-  Joplin auto-theme and settings-screen refresh hooks.
+  Joplin auto-theme and settings-screen refresh hooks. It also verifies the
+  mobile static shortcut profile, labels, launch metadata, native shortcut
+  queue and generated-bundle quick-action hook.
 
 Responsive layout tiers use the RN window size:
 
@@ -269,6 +272,7 @@ results.
 | Joplin note title row | Pre-patch title was half-hidden under its divider ([capture](docs/validation/2026-12-15-joplin-note-title-clip.png)); mobile fix confirmed by requester and retained across tiers |
 | Preset-note titles on tablets | Numbered preset titles were suppressed in expanded mode ([capture](docs/validation/2026-12-15-joplin-tablet-preset-title-missing.png)); layout-dependent condition removed, signed rerun pending |
 | Mobile dark mode and status bar | The requester's system-dark test showed the Joplin UI and `Preferred light theme` still light. The current HAP publishes the system color mode from `mobile-entry` through `JoplinHarmony.getSystemColorMode` and patches Joplin's mobile auto-theme so the active theme and `Preferred light theme` switch to Dark in dark mode and Light in light mode; light/dark color resources also style the launch window, RN root surface and native text prompt. Status-bar glyphs are pinned light because Joplin's top bar is dark in both themes; pre-fix black-on-dark capture ([before](docs/validation/2026-12-16-joplin-mobile-statusbar-before.jpg)), signed rerun pending |
+| Mobile launcher shortcuts | Static HarmonyOS shortcuts add **New note** and **New to-do** to Joplin's long-press menu. Their `quickAction` Want values are queued by `RnohEntryAbility` and consumed by Joplin's own `newNote` command through the Harmony bundle patch; signed on-device rerun pending |
 | Desktop Electron host + Joplin Desktop | Signed desktop HAP **reached the Joplin Desktop UI** on This PC ([capture](docs/validation/2026-12-16-joplin-desktop-entry-launch.jpg), before the host Paste overlay was removed); the requester also confirmed the following host-file theme-bridge build makes Joplin's theme follow HarmonyOS dark mode |
 | Desktop dark mode and appearance | The `nativeTheme`-only build did not follow on device, but the requester confirmed that the host-file bridge build makes Joplin's automatic theme and `Preferred light theme` track the system; pre-fix captures: [Joplin options](docs/validation/2026-12-16-joplin-desktop-theme-before.jpg), [system dark mode on](docs/validation/2026-12-16-hos-dark-mode-on.jpg), [off](docs/validation/2026-12-16-hos-dark-mode-off.jpg) |
 | Desktop native menu theme | The `nativeTheme.themeSource` build switched menu labels and dropdowns, but the menu strip kept Joplin's creation-time window background, leaving dark tabs on a dark strip in light mode. The current Joplin main adapter also updates every window background (`#fff` light / `#333` dark) on mode changes; signed rerun pending |
@@ -292,6 +296,11 @@ dark mode off, that the launch window, RNOH root surface and native text
 prompt use the dark palette, and that the status-bar glyphs stay legible
 against the dark top bar in both modes. Joplin's "Automatically switch theme
 to match system theme" setting must stay on.
+
+Long-press the Joplin icon on phone/tablet and confirm the menu shows
+**New note** and **New to-do** above the system **Uninstall**/**Add lock**
+actions. Tap each shortcut with Joplin cold, backgrounded and foregrounded,
+and confirm that it creates and opens the matching note type.
 
 For the desktop entry, the requester confirmed that the host-file theme bridge
 makes Joplin's automatic theme and `Preferred light theme` follow HarmonyOS

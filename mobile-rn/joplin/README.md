@@ -39,7 +39,8 @@ The host now selects the Joplin bundle (`MobileAppConfig.useJoplinApp = true`).
 The prebuilt bundle expects:
 
 - the `JoplinHarmony` native module (`getConstants`, `getSystemColorMode` for
-  host theme sync, filesystem, SQLite, etc.) and its bridge C++ registration;
+  host theme sync, `consumeShortcutAction` for launcher shortcuts, filesystem,
+  SQLite, etc.) and its bridge C++ registration;
 - the native packages used by Joplin (`SafeAreaContext`, SVG, WebView, SQLite
   storage and others), whose HARs and C++ packages are now wired into
   `mobile-entry`, and their font/asset resources;
@@ -85,6 +86,22 @@ to zero height. This keeps the title visible (the community port's
 [MR #2](https://gitcode.com/OpenHarmonyPCDeveloper/ohos_joplin/merge_requests/2)
 documents the root cause and hides the title row as a workaround instead).
 
+## Mobile launcher-shortcut patch
+
+The imported community bundle replaces Joplin's `setupQuickActions` with a
+Harmony-specific stub that only logs `QuickActions unsupported on HarmonyOS
+bridge.` The sync script now replaces that stub with a handler that polls
+`JoplinHarmony.consumeShortcutAction()` every 250 ms and invokes Joplin's normal
+`newNote` command through `CommandService` for each queued
+`newNote`/`newTodo` action. `RnohEntryAbility` queues the action from the
+static shortcuts' `quickAction` parameters in `onCreate` and `onNewWant`. The
+shortcuts themselves are declared in
+`mobile-entry/src/main/resources/base/profile/shortcuts_config.json`.
+
+This keeps the menu labels and icons declarative in the HAP resources while
+Joplin's own command path creates and navigates to the new note or to-do. A
+signed device check of the long-press menu and both commands is still pending.
+
 ## Mobile host theme-sync patch
 
 RNOH's `Appearance` path alone did not deliver the system color mode into
@@ -101,10 +118,10 @@ and
 with `RnohEntryAbility` refreshing the mode on creation, window setup,
 configuration changes and foreground.
 
-The resulting staged bundle is 26,747,759 bytes with SHA-256:
+The resulting staged bundle is 26,748,198 bytes with SHA-256:
 
 ```text
-9b694094140efbbaf54855a22e61971fa00cf5ff894d38d9bf3da722e709aa7a
+ae5aa15fb2c136e581dc8dee199b0249cf705999ed45207a0de25aec366bac4a
 ```
 
 The 2-in-1 desktop experience is owned by the Electron entry, so the mobile

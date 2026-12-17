@@ -20,6 +20,7 @@ import { relationalStore } from '@kit.ArkData';
 import { UITurboModule, UITurboModuleContext } from '@rnoh/react-native-openharmony/ts';
 import { JoplinHarmonyTextPromptService } from './JoplinHarmonyTextPromptService';
 import { JoplinSystemColorMode } from '../utils/JoplinSystemColorMode';
+import { JoplinShortcutActions } from '../utils/JoplinShortcutActions';
 
 interface HarmonyConstants {
 	appVersion: string;
@@ -232,6 +233,10 @@ export default class JoplinHarmonyModule extends UITurboModule {
 			return mode;
 		}
 		return JoplinSystemColorMode.colorModeToString(this.abilityContext.config.colorMode);
+	}
+
+	consumeShortcutAction(): string {
+		return JoplinShortcutActions.consume();
 	}
 
 	async randomBytes(count: number): Promise<number[]> {

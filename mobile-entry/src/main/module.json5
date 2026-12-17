@@ -28,6 +28,13 @@
         "minWindowWidth": 360,
         "minWindowHeight": 480,
         "exported": true,
+        "launchType": "singleton",
+        "metadata": [
+          {
+            "name": "ohos.ability.shortcuts",
+            "resource": "$profile:shortcuts_config"
+          }
+        ],
         "skills": [
           {
             "entities": [

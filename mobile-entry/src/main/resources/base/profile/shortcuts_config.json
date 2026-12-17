@@ -1,0 +1,34 @@
+{
+  "shortcuts": [
+    {
+      "shortcutId": "new_note",
+      "label": "$string:shortcut_new_note",
+      "icon": "$media:app_icon",
+      "wants": [
+        {
+          "bundleName": "com.appfactory.joplin",
+          "moduleName": "mobile_entry",
+          "abilityName": "RnohEntryAbility",
+          "parameters": {
+            "quickAction": "newNote"
+          }
+        }
+      ]
+    },
+    {
+      "shortcutId": "new_todo",
+      "label": "$string:shortcut_new_todo",
+      "icon": "$media:app_icon",
+      "wants": [
+        {
+          "bundleName": "com.appfactory.joplin",
+          "moduleName": "mobile_entry",
+          "abilityName": "RnohEntryAbility",
+          "parameters": {
+            "quickAction": "newTodo"
+          }
+        }
+      ]
+    }
+  ]
+}

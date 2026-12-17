@@ -19,6 +19,14 @@
     {
       "name": "RnohEntryAbility_label",
       "value": "Joplin"
+    },
+    {
+      "name": "shortcut_new_note",
+      "value": "New note"
+    },
+    {
+      "name": "shortcut_new_todo",
+      "value": "New to-do"
     }
   ]
 }

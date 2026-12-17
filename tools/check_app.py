@@ -745,6 +745,162 @@ def check_mobile_dark_mode() -> None:
             )
 
 
+def check_mobile_shortcuts() -> None:
+    module_dir = ROOT / "mobile-entry"
+    manifest_path = module_dir / "src/main/module.json5"
+    if not manifest_path.is_file():
+        fail(f"{manifest_path.relative_to(ROOT)}: mobile module manifest is missing")
+        return
+    manifest = load_json5(manifest_path).get("module", {})
+    abilities = manifest.get("abilities", [])
+    ability = next((a for a in abilities if a.get("name") == "RnohEntryAbility"), None)
+    if ability is None:
+        fail(f"{manifest_path.relative_to(ROOT)}: RnohEntryAbility is missing")
+        return
+    metadata = ability.get("metadata", [])
+    if not any(
+        item.get("name") == "ohos.ability.shortcuts"
+        and item.get("resource") == "$profile:shortcuts_config"
+        for item in metadata
+    ):
+        fail(
+            f"{manifest_path.relative_to(ROOT)}: RnohEntryAbility must reference "
+            "$profile:shortcuts_config through ohos.ability.shortcuts metadata"
+        )
+    if ability.get("launchType") != "singleton":
+        fail(
+            f"{manifest_path.relative_to(ROOT)}: RnohEntryAbility must remain a "
+            "singleton so an existing task can receive shortcut wants through onNewWant"
+        )
+
+    shortcuts_path = module_dir / "src/main/resources/base/profile/shortcuts_config.json"
+    if not shortcuts_path.is_file():
+        fail(
+            f"{shortcuts_path.relative_to(ROOT)}: mobile launcher shortcut "
+            "configuration is missing"
+        )
+        return
+    try:
+        shortcuts = json.loads(shortcuts_path.read_text(encoding="utf-8")).get("shortcuts", [])
+    except json.JSONDecodeError as error:
+        fail(f"{shortcuts_path.relative_to(ROOT)}: invalid JSON ({error})")
+        return
+
+    strings_path = module_dir / "src/main/resources/base/element/string.json"
+    try:
+        label_strings = {
+            item.get("name"): item.get("value")
+            for item in json.loads(strings_path.read_text(encoding="utf-8")).get("string", [])
+        }
+    except (OSError, json.JSONDecodeError):
+        label_strings = {}
+        fail(f"{strings_path.relative_to(ROOT)}: shortcut labels could not be read")
+
+    expected_shortcuts = [
+        ("new_note", "shortcut_new_note", "New note", "newNote"),
+        ("new_todo", "shortcut_new_todo", "New to-do", "newTodo"),
+    ]
+    for shortcut_id, label_key, label_value, action in expected_shortcuts:
+        matching = [item for item in shortcuts if item.get("shortcutId") == shortcut_id]
+        if len(matching) != 1:
+            fail(
+                f"{shortcuts_path.relative_to(ROOT)}: expected exactly one "
+                f"{shortcut_id!r} shortcut, found {len(matching)}"
+            )
+            continue
+        shortcut = matching[0]
+        if shortcut.get("label") != f"$string:{label_key}":
+            fail(
+                f"{shortcuts_path.relative_to(ROOT)}: {shortcut_id!r} must use "
+                f"$string:{label_key}"
+            )
+        if label_strings.get(label_key) != label_value:
+            fail(
+                f"{strings_path.relative_to(ROOT)}: {label_key!r} must be "
+                f"{label_value!r} for the {shortcut_id!r} shortcut"
+            )
+        if shortcut.get("icon") != "$media:app_icon":
+            fail(
+                f"{shortcuts_path.relative_to(ROOT)}: {shortcut_id!r} must use "
+                "$media:app_icon"
+            )
+        wants = shortcut.get("wants", [])
+        if not any(
+            want.get("bundleName") == "com.appfactory.joplin"
+            and want.get("moduleName") == "mobile_entry"
+            and want.get("abilityName") == "RnohEntryAbility"
+            and want.get("parameters", {}).get("quickAction") == action
+            for want in wants
+        ):
+            fail(
+                f"{shortcuts_path.relative_to(ROOT)}: {shortcut_id!r} must launch "
+                f"mobile_entry/RnohEntryAbility with quickAction={action!r}"
+            )
+
+    icon_path = module_dir / "src/main/resources/base/media/app_icon.png"
+    if not icon_path.is_file():
+        fail(f"{icon_path.relative_to(ROOT)}: shortcut icon media is missing")
+
+    shortcut_actions = module_dir / "src/main/ets/utils/JoplinShortcutActions.ets"
+    shortcut_actions_text = shortcut_actions.read_text(encoding="utf-8") if shortcut_actions.is_file() else ""
+    for required in ["quickAction", "newNote", "newTodo", "static record(", "static consume()"]:
+        if required not in shortcut_actions_text:
+            fail(
+                f"{shortcut_actions.relative_to(ROOT)}: missing launcher shortcut "
+                f"queue logic {required!r}"
+            )
+
+    ability_path = module_dir / "src/main/ets/entryability/RnohEntryAbility.ets"
+    ability_text = ability_path.read_text(encoding="utf-8") if ability_path.is_file() else ""
+    for required in [
+        "override onNewWant(",
+        "JoplinShortcutActions.record(want)",
+    ]:
+        if required not in ability_text:
+            fail(
+                f"{ability_path.relative_to(ROOT)}: missing launcher shortcut "
+                f"handling {required!r}"
+            )
+
+    harmony_module_path = module_dir / "src/main/ets/rn/JoplinHarmonyModule.ets"
+    harmony_text = harmony_module_path.read_text(encoding="utf-8") if harmony_module_path.is_file() else ""
+    if "consumeShortcutAction(): string" not in harmony_text:
+        fail(
+            f"{harmony_module_path.relative_to(ROOT)}: consumeShortcutAction() "
+            "must be exposed to the Joplin renderer"
+        )
+
+    cpp_path = module_dir / "src/main/cpp/JoplinHarmonyTurboModule.cpp"
+    cpp_text = cpp_path.read_text(encoding="utf-8") if cpp_path.is_file() else ""
+    if "ARK_METHOD_METADATA(consumeShortcutAction, 0)" not in cpp_text:
+        fail(
+            f"{cpp_path.relative_to(ROOT)}: consumeShortcutAction is not registered "
+            "in the native bridge method map"
+        )
+
+    sync_script = ROOT / "mobile-rn/scripts/syncJoplinBundle.js"
+    sync_text = sync_script.read_text(encoding="utf-8") if sync_script.is_file() else ""
+    for required in ["ohos-mobile-quick-actions:", "consumeShortcutAction"]:
+        if required not in sync_text:
+            fail(
+                f"{sync_script.relative_to(ROOT)}: missing launcher shortcut patch "
+                f"marker {required!r}"
+            )
+
+    bundle_path = module_dir / "src/main/resources/rawfile/joplin.bundle.harmony.js"
+    bundle_text = bundle_path.read_text(encoding="utf-8") if bundle_path.is_file() else ""
+    if bundle_text.count("ohos-mobile-quick-actions:") != 1:
+        fail(
+            f"{bundle_path.relative_to(ROOT)}: expected exactly one launcher-shortcut "
+            "patch; run the mobile Joplin sync"
+        )
+    if "QuickActions unsupported on HarmonyOS bridge." in bundle_text:
+        fail(
+            f"{bundle_path.relative_to(ROOT)}: the Harmony bundle still disables "
+            "launcher shortcuts"
+        )
+
+
 def main() -> int:
     modules = load_modules()
     check_module_set(modules)
@@ -752,6 +908,7 @@ def main() -> int:
     check_desktop_tray_patch()
     check_desktop_quit_lifecycle()
     check_mobile_dark_mode()
+    check_mobile_shortcuts()
     ets_files: list[Path] = []
     skipped_vendor_ets = 0
     for module in modules:

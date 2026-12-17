@@ -405,7 +405,7 @@ UI/design reference.
   prototype may need to be recreated for 2-in-1 and phone/tablet.
 - The desktop HAP is large (661,922,142 bytes) because it contains the Electron
   runtime and Joplin Desktop payload; device-specific HAP delivery keeps the
-  phone/tablet download at 92,621,306 bytes. Confirm this in AppGallery/App
+  phone/tablet download at 92,626,827 bytes. Confirm this in AppGallery/App
   Pack behavior before relying on it.
 - The two runtimes have different native steps: the mobile side builds RNOH and
   native packages with CMake/ninja, while the desktop side packages prebuilt

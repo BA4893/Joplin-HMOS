@@ -4,7 +4,7 @@
 
 | Field | Value |
 | --- | --- |
-| Date | 2026-12-16 |
+| Date | 2026-12-17 |
 | Project | Joplin HarmonyOS workspace |
 | Toolchain | HarmonyOS CLI toolchain, Hvigor **7.26.15**, Node **v24.18.1** |
 | SDK | HarmonyOS 26.0.1 (`sdk-pkg.json` version 26.0.1.130), target API 26 |
@@ -12,11 +12,11 @@
 | JS project | `mobile-rn` — React Native **0.82.1**, React **19.1.1**, RNOH packages **0.82.30**, plus 15 `@react-native-ohos` native packages |
 | Native RNOH | `@rnoh/react-native-openharmony` 0.82.30 debug/source HAR, FFrt 1.1.5 |
 | Native packages | clipboard, netinfo, device-info, document-picker, file-viewer, image-picker, in-app browser, localize, permissions, safe-area-context, share, SQLite storage, SVG, webview, zip-archive |
-| JS build | Hello: `bundle.harmony.js` (5,081,838 bytes); imported Joplin bundle: 26,746,460 bytes; staged patched Joplin bundle: 26,747,759 bytes |
+| JS build | Hello: `bundle.harmony.js` (5,081,838 bytes); imported Joplin bundle: 26,746,460 bytes; staged patched Joplin bundle: 26,748,198 bytes |
 | Native build | Mobile CMake/RNOH, all native-package libraries and ninja succeeded; Electron native libraries are prebuilt and packaged by Hvigor; **unsigned CLI builds succeed with signing configs excluded from the public tree** |
-| Mobile HAP output | `mobile_entry-default-unsigned.hap` — 92,621,306 bytes; contains both JS bundles, RNOH/Hermes, all native-package libraries, Joplin fonts/assets, the Joplin bridge, the responsive and host-theme patched Joplin bundle, light/dark host color resources, the host color-mode bridge, the official Joplin brandmark app icon and light/dark splash lockups |
+| Mobile HAP output | `mobile_entry-default-unsigned.hap` — 92,626,827 bytes; contains both JS bundles, RNOH/Hermes, all native-package libraries, Joplin fonts/assets, the Joplin bridge, the responsive, host-theme and launcher-shortcut patched Joplin bundle, light/dark host color resources, the host color-mode bridge, the New note/New to-do static launcher shortcuts and action queue, the official Joplin brandmark app icon and light/dark splash lockups |
 | Desktop HAP output | `desktop_entry-default-unsigned.hap` — 661,922,142 bytes; contains the HarmonyOS Electron 40.1.0 host, XComponent WebWindow, 98 native libraries/addons, the Joplin Desktop 3.7.24 payload, the official Joplin brandmark app icon and light/dark splash lockups |
-| Static checker | 12 first-party `.ets` files in 2 entry modules + 2 HAR modules; 148 Electron-runtime/host `.ets` files skipped; **0 errors, 0 warnings** |
+| Static checker | 13 first-party `.ets` files in 2 entry modules + 2 HAR modules; 148 Electron-runtime/host `.ets` files skipped; **0 errors, 0 warnings** |
 | Signed device launches | Hello HAP passed on This PC; the first signed mobile Joplin HAP **reached the Joplin UI** but exposed the fixed-sidebar layout defect; a signed desktop HAP **reached the Joplin Desktop UI** ([capture](validation/2026-12-16-joplin-desktop-entry-launch.jpg), before the host Paste overlay was removed). A later signed desktop build with the Electron `nativeTheme` theme sync still did not follow HarmonyOS dark mode, but the requester confirmed that the subsequent host-file bridge build makes Joplin's automatic theme and `Preferred light theme` track the system. A following signed test switched the native menu labels and dropdown menus with the theme, but the menu strip still used the window's creation-time background. The current HAP also synchronizes each BrowserWindow background; the menu-strip fix, tray-menu/Quit lifecycle and current mobile build await signed runs |
 | Desktop tray menu | The requester's capture showed two `Quit` entries. HarmonyOS appends the bottom `Quit` itself and exposes no public API to remove it. The current HAP hides Joplin's own upper `Quit` and omits title-less entries, so Joplin's forwarded separator no longer appears as the blank middle item; `Open Joplin` and the platform separator/`Quit` remain. A follow-up capture showed that pressing the platform `Quit` dismissed the menu but left Joplin open. The first fix requested Electron exit and then let HarmonyOS force-terminate the app, but the requester reported that Joplin crashed after closing it from the taskbar. The current HAP writes a local quit-request marker that Joplin's Electron main process consumes through Joplin's own quit path, and returns `CANCEL` from the application-level pre-close so HarmonyOS does not force-terminate Electron. Signed rerun pending |
 
@@ -293,7 +293,7 @@ stops at the desktop entry's signing step before later modules are packaged.
 
 | Artifact | Size | Contents / metadata |
 | --- | ---: | --- |
-| `mobile_entry-default-unsigned.hap` | 92,621,306 bytes; SHA-256 `58cfe14b6a418c3af875541373dd2a93a74168a03fb744e162153515fcb1327b` | module `mobile_entry`; `deviceTypes: ["phone","tablet"]`; ability `RnohEntryAbility`; RNOH/Hermes, 15 native-package libraries and the `JoplinHarmony` C++ package; both `bundle.harmony.js` (hello) and the responsive and host-theme patched `joplin.bundle.harmony.js` (Joplin); Joplin assets and fonts; light/dark host color resources; host color-mode bridge; official Joplin brandmark app icon and light/dark splash lockups |
+| `mobile_entry-default-unsigned.hap` | 92,626,827 bytes; SHA-256 `0c422e77389b4b6272e4a92baa6c918180b8bc75e600d8ff66077b0409d9894e` | module `mobile_entry`; `deviceTypes: ["phone","tablet"]`; ability `RnohEntryAbility`; RNOH/Hermes, 15 native-package libraries and the `JoplinHarmony` C++ package; both `bundle.harmony.js` (hello) and the responsive, host-theme and launcher-shortcut patched `joplin.bundle.harmony.js` (Joplin); Joplin assets and fonts; light/dark host color resources; host color-mode bridge; New note/New to-do static launcher shortcuts and action queue; official Joplin brandmark app icon and light/dark splash lockups |
 | `desktop_entry-default-unsigned.hap` | 661,922,142 bytes; SHA-256 `58a50dfb59c425d80197b75d3a63563fc7ced70efd80fce95cda8d9e4b807201` | module `desktop_entry`; `deviceTypes: ["2in1"]`; main ability `EntryAbility`; Electron 40.1.0 XComponent host, 98 AArch64 libraries/addons, 3,375 application files (3,374 from Joplin Desktop 3.7.24 plus the local Electron main-process bridge); official Joplin brandmark app icon and light/dark splash lockups; permissions `INTERNET`, `GET_NETWORK_INFO`, `PREPARE_APP_TERMINATE` |
 | `common.har` | 3,552 bytes | HAR containing `ets/modules.abc`, declarations and `JoplinPortInfo`; package name `common`, version 1.0.0 |
 
@@ -383,7 +383,7 @@ libraries and **3,375** application files, and was produced through
 in `desktop-entry/build-profile.json5`. It must stay module-scoped: when it
 was set at product level, the sibling mobile build collected Electron/static
 libraries and grew from about 93 MB to 588 MB. The current mobile HAP is back
-to 92,621,306 bytes.
+to 92,626,827 bytes.
 
 The HarmonyOS Electron host source and the Joplin desktop payload are
 vendored/prebuilt; see
@@ -608,7 +608,7 @@ The Joplin JavaScript entry and prebuilt bundle have been imported into
 | --- | --- |
 | `index.harmony.js` | `6f2780b5cf74313fba8cf0478e99775cf8f8e3e406851a38e4b147c2386918e3` |
 | `bundle.harmony.js` | `a141fb807a6b3c3fee7cee1cfe6decce9c48181459e00bb546c1cb8f3f8064ac` |
-| Generated `rawfile/joplin.bundle.harmony.js` (responsive layout, menu, title visibility, title row and host theme sync patched) | `9b694094140efbbaf54855a22e61971fa00cf5ff894d38d9bf3da722e709aa7a` |
+| Generated `rawfile/joplin.bundle.harmony.js` (responsive layout, menu, title visibility, title row, host theme sync and launcher shortcuts patched) | `ae5aa15fb2c136e581dc8dee199b0249cf705999ed45207a0de25aec366bac4a` |
 
 The bundle was fetched through Git LFS from `OpenHarmonyPCDeveloper/ohos_joplin`
 on 2026-12-15. It is the Joplin app-mobile 3.7.0 / React Native 0.81.6
@@ -632,6 +632,29 @@ entry.
 The full Joplin workspace source tree that can regenerate `index.harmony.js`
 is not yet in `mobile-rn`; this stage carries the entry and prebuilt bundle
 only.
+
+## Mobile launcher shortcuts
+
+The phone/tablet module declares two static shortcuts in
+`mobile-entry/src/main/resources/base/profile/shortcuts_config.json` and links
+that profile from `RnohEntryAbility` through `ohos.ability.shortcuts` metadata.
+This is the Ability Kit's [static shortcut profile](https://developer.huawei.com/consumer/en/doc/doccenter-getting-started/typical-scenario-configuration).
+The labels are **New note** and **New to-do**, with Joplin's brandmark app icon
+as the shortcut icon. Both wants target `mobile_entry`/`RnohEntryAbility` and
+pass a `quickAction` parameter. The ability queues the action in
+`JoplinShortcutActions` on creation and in `onNewWant`;
+`JoplinHarmony.consumeShortcutAction()` drains that queue. The generated Joplin
+bundle polls the bridge and calls Joplin's existing `newNote` command through
+`CommandService`, matching Joplin's own mobile quick actions.
+
+`tools/check_app.py` covers the shortcut profile, labels, ability metadata,
+native queue and generated-bundle hook. A signed device check of the
+long-press menu and both actions remains pending.
+
+The 2026-12-17 CLI build passed `CompileArkTS` and `PackageHap` and packaged the
+shortcut profile and action hook. `SignHap` could not read the local signing
+material from this sandbox, so an installable signed HAP still needs to be
+produced in DevEco Studio.
 
 ## Joplin startup validation
 
@@ -938,7 +961,7 @@ The Phase 1 combined `.app` was inspected then: it contained both HAPs, with
 
 ```bash
 python3 tools/check_app.py
-# Checked 12 .ets files in 2 entry modules and 2 HAR modules
+# Checked 13 .ets files in 2 entry modules and 2 HAR modules
 # Skipped 148 vendored Electron-runtime ArkTS files in desktop_entry, web_engine (Hvigor is authoritative)
 # 0 errors, 0 warnings
 ```

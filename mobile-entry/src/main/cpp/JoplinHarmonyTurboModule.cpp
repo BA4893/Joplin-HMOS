@@ -11,6 +11,7 @@ JoplinHarmonyTurboModule::JoplinHarmonyTurboModule(
       ARK_METHOD_METADATA(removeListeners, 1),
       ARK_METHOD_METADATA(getConstants, 0),
       ARK_METHOD_METADATA(getSystemColorMode, 0),
+      ARK_METHOD_METADATA(consumeShortcutAction, 0),
       ARK_ASYNC_METHOD_METADATA(randomBytes, 1),
       ARK_METHOD_METADATA(getRandomBase64, 1),
       ARK_ASYNC_METHOD_METADATA(cryptoDigest, 2),
